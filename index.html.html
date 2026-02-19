@@ -1,0 +1,289 @@
+<!DOCTYPE html>  
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BMI Health Advisor</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:linear-gradient(135deg,#dbeafe,#ffffff);
+  transition:0.4s;
+}
+
+body.dark{
+  background:#121212;
+  color:white;
+}
+
+.container{
+  max-width:900px;
+  margin:auto;
+  padding:20px;
+}
+
+h1,h2{
+  text-align:center;
+}
+
+.card{
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+  margin-bottom:20px;
+  transition:0.4s;
+}
+
+body.dark .card{
+  background:#1e1e1e;
+}
+
+input,select{
+  width:100%;
+  padding:10px;
+  margin:8px 0;
+  border-radius:5px;
+  border:1px solid #ccc;
+}
+
+body.dark input,
+body.dark select{
+  background:#2a2a2a;
+  color:white;
+  border:1px solid #555;
+}
+
+button{
+  padding:10px 15px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  background:#2563eb;
+  color:white;
+  margin-top:10px;
+}
+
+button:hover{
+  background:#1e40af;
+}
+
+body.dark button{
+  background:#f59e0b;
+}
+
+.dark-btn{
+  position:fixed;
+  top:15px;
+  right:15px;
+}
+
+.meter{
+  height:20px;
+  background:#ddd;
+  border-radius:20px;
+  margin-top:15px;
+  overflow:hidden;
+}
+
+.bar{
+  height:100%;
+  width:0%;
+  transition:width 1s ease;
+}
+
+@media(max-width:600px){
+  h1{font-size:22px;}
+}
+</style>
+</head>
+
+<body>
+
+<button class="dark-btn" onclick="toggleDark()">🌙 Dark Mode</button>
+
+<div class="container">
+
+<h1>BMI Health & Fitness Advisor</h1>
+
+<div class="card">
+<h2>Enter Details</h2>
+
+<input type="number" id="age" placeholder="Age">
+<select id="gender">
+<option value="">Select Gender</option>
+<option>Male</option>
+<option>Female</option>
+</select>
+<input type="number" id="height" placeholder="Height (cm)">
+<input type="number" id="weight" placeholder="Weight (kg)">
+
+<button onclick="calculateBMI()">Calculate BMI</button>
+
+<p id="result"></p>
+
+<div class="meter">
+<div class="bar" id="bmiBar"></div>
+</div>
+</div>
+
+<div class="card">
+<h2>Indian Diet Plan</h2>
+<div id="dietPlan"></div>
+</div>
+
+<div class="card">
+<h2>Exercise Plan</h2>
+<div id="exercisePlan"></div>
+</div>
+
+</div>
+
+<script>
+
+function toggleDark(){
+  document.body.classList.toggle("dark");
+}
+
+function calculateBMI(){
+
+  let age = document.getElementById("age").value;
+  let height = document.getElementById("height").value;
+  let weight = document.getElementById("weight").value;
+
+  if(age=="" || height=="" || weight==""){
+    alert("Please fill all details");
+    return;
+  }
+
+  height = parseFloat(height)/100;
+  weight = parseFloat(weight);
+
+  let bmi = weight/(height*height);
+  let bmiValue = bmi.toFixed(2);
+
+  let category="";
+  let color="green";
+
+  if(bmi<18.5){
+    category="Underweight";
+    color="blue";
+  }
+  else if(bmi<25){
+    category="Normal";
+    color="green";
+  }
+  else if(bmi<30){
+    category="Overweight";
+    color="orange";
+  }
+  else{
+    category="Obese";
+    color="red";
+  }
+
+  document.getElementById("result").innerHTML =
+    "Your BMI is "+bmiValue+" ("+category+")";
+
+  let percent = Math.min(bmi*3,100);
+  let bar = document.getElementById("bmiBar");
+  bar.style.width = percent+"%";
+  bar.style.background = color;
+
+  generateDiet(category);
+  generateExercise(category);
+}
+
+function generateDiet(category){
+
+let diet="";
+
+if(category=="Underweight"){
+diet = `
+Goal: Gain healthy weight<br><br>
+Breakfast: Paneer paratha + milk + banana<br>
+Mid-morning: Dry fruits + fruit juice<br>
+Lunch: Rice + dal + paneer/chicken + salad<br>
+Evening: Peanut butter sandwich + smoothie<br>
+Dinner: Chapati + sabzi + curd<br>
+Before bed: Warm milk
+`;
+}
+else if(category=="Normal"){
+diet = `
+Goal: Maintain weight<br><br>
+Breakfast: Idli/dosa + sambar + fruit<br>
+Mid-morning: Coconut water + nuts<br>
+Lunch: Chapati + dal + sabzi + salad<br>
+Evening: Sprouts chaat<br>
+Dinner: Light khichdi / grilled paneer
+`;
+}
+else if(category=="Overweight"){
+diet = `
+Goal: Reduce fat<br><br>
+Breakfast: Oats + fruits + green tea<br>
+Mid-morning: Apple/guava<br>
+Lunch: 2 chapati + dal + sabzi (less oil)<br>
+Evening: Roasted chana<br>
+Dinner: Vegetable soup + salad<br>
+Avoid fried and sugary foods
+`;
+}
+else{
+diet = `
+Goal: Strict weight control<br><br>
+Breakfast: Boiled eggs / sprouts + green tea<br>
+Mid-morning: Papaya<br>
+Lunch: Brown rice + dal + vegetables<br>
+Evening: Almonds (5-6)<br>
+Dinner: Soup + salad<br>
+Avoid junk and sweets
+`;
+}
+
+document.getElementById("dietPlan").innerHTML = diet;
+}
+
+function generateExercise(category){
+
+let exercise="";
+
+if(category=="Underweight"){
+exercise = `
+Light strength training (3 days/week)<br>
+Pushups, squats, dumbbells<br>
+Yoga & stretching
+`;
+}
+else if(category=="Normal"){
+exercise = `
+30 min walking/jogging<br>
+Cycling or yoga<br>
+Weekend sports
+`;
+}
+else if(category=="Overweight"){
+exercise = `
+45 min brisk walking<br>
+Cycling or swimming<br>
+HIIT (3 times/week)
+`;
+}
+else{
+exercise = `
+1 hour cardio daily<br>
+Walking + cycling<br>
+Consult doctor before heavy workout
+`;
+}
+
+document.getElementById("exercisePlan").innerHTML = exercise;
+}
+
+</script>
+
+</body>
+</html>
